@@ -1,0 +1,33 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>StudyMate · 项目全景</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1060px;padding:4vw 5vw 70px;background:linear-gradient(135deg,#f7f3ef,#f6f7f1);font:16px/1.75 system-ui;color:#241e1b}header,nav{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}header{border-bottom:1px solid #dfd6cd;padding-bottom:14px}b,summary,small{color:#944332}small{font-weight:650;letter-spacing:.09em}h1{font-size:clamp(27px,4vw,42px);line-height:1.25;margin:32px 0 10px}p{margin:6px 0 14px;color:#61534a}section,article,aside{padding:20px 24px;background:#fffefd;border:1px solid #eae0d7;border-radius:18px;box-shadow:0 5px 18px #48393206}h2{font-size:19px;margin:0 0 8px}div{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}article{padding:15px;background:#faf7f4;box-shadow:none;border-radius:12px}i{font-style:normal;color:#286851;font-size:14px}em{display:block;text-align:center;font:14px/2.6 system-ui;color:#71645a}details{border-top:1px solid #eae0d7;padding-top:9px;margin-top:12px}summary{cursor:pointer;font-weight:600}code{font-size:13px;overflow-wrap:anywhere}aside{background:#e7f0eb;color:#204f41;margin:15px 0;border:0}nav{justify-content:flex-start;margin-top:24px}button{background:#fffefd;color:#783b2d;border:1px solid #decfc5;border-radius:30px;padding:9px 15px;cursor:pointer;font:inherit;font-size:14px}button[aria-pressed=true]{background:#934334;color:white}section.active{border-color:#a14b3b;box-shadow:0 0 0 3px #f3e1da}footer{padding-top:25px}#note{min-height:3.6em;margin:12px 0} @media(max-width:700px){div{grid-template-columns:1fr}section,aside{padding:16px}body{font-size:15px}button{padding:7px 10px}}@media print{nav{display:none}section,aside{break-inside:avoid}}
+</style>
+<header><b>◩　StudyMate　/　学习助手</b><small>B3　·　开发版架构</small></header>
+<h1>从学生提问到自主解题</h1>
+<p>一套网页，三门学科，十个功能入口。学生决定何时继续尝试、换方法或查看完整解答。</p>
+<nav aria-label="选择路径"><button aria-pressed="true">整体框架</button><button>A　模型独立解题</button><button>B　直接讲解</button><button>C　分级引导</button></nav>
+<p id="note" aria-live="polite">选择测试路径可高亮经过的模块。三条路径均使用文字题，未经过浏览器、拍照识别和备份。</p>
+<section><small>01　学生端</small><h2>电脑浏览器　＋　手机浏览器</h2>
+学生选择学科和任务，输入题目或上传图片，在对话区尝试作答。学习记录可单独查看。
+<details><summary>界面和发送权限</summary><p>两端共用 React 网页，支持六套主题及独立深色模式。首次在线发送文字需同意，可撤回。每张照片单独确认。关闭备份仍需注意在线讲题会发送题目和相关上下文。</p><code>web/main.jsx · study.js · Charts.jsx · style.css</code></details></section>
+<em>↓　选择学习任务</em>
+<section data-path="BC"><small>02　学科配置</small><h2>三科独立配置，共享教学能力</h2>
+<div><article><b>语文</b><br>失分点分析 <i>分级</i><br>答题技巧整理<br>文言文/诗歌拓展<br>作文批改</article><article><b>英语</b><br>阅读讲解 <i>分级</i><br>作文批改<br>词汇学习</article><article><b>数学</b><br>讲题 <i>分级</i><br>图像辅助 <i>分级</i><br>易错考点整理 <i>本地</i></article></div>
+<details><summary>为什么十个入口只对应八个 Skill？</summary><p>数学讲题使用共享分级讲解。语文和英语共用作文批改。语文另有失分分析、答题策略和古诗文，英语另有阅读和词汇，数学另有图像辅助。数学考点整理直接统计本机记录。</p><code>subjects.json → subject_registry.py → subjects/*/SYSTEM.md + skills/*/*/SKILL.md</code></details></section>
+<em>↓　在线任务进入共享 FastAPI 后端</em>
+<section data-path="BC"><small>03　教学决策</small><h2>学生掌握完整答案的入口</h2>
+<div><article><b>L0　理解题意</b><br>辨认条件、目标和已有思路</article><article><b>L1　提示方向</b><br>给出下一步可尝试的方法</article><article><b>L2　拆解步骤 ↺</b><br>围绕卡点继续解释，保留原思路</article></div>
+<aside>任意阶段，包括首次提问　→　点「看答案」或输入「直接讲」　→　L3 完整解答与复盘。连续点「继续」最多到 L2。</aside>
+<details><summary>规则与模型分别负责什么？</summary><p>后端先判断任务、动作、明确意图和历史层级，再组合学科指令、Skill、知识条目和允许的工具。缺少必要条件时可以追问补题。规则决定是否允许完整答案，仍需检查模型是否提前泄题。</p><code>server.py /chat · guidance.py · lesson.py · knowledge/</code></details></section>
+<em>↓　按任务组织必要上下文</em>
+<section data-path="ABC"><small>04　统一模型接口</small><h2>通义千问 Qwen3.7-Plus</h2>默认关闭思考模式。GPT-6.3 Astra 保留接口，当前未启用。模型切换后的教学效果需要重新验证。
+<details><summary>模型与知识库的边界</summary><p>学科知识库提供相关条目，覆盖仍有限。多步证明和学生解法判断主要依靠模型。A 路径直接调用同一模型，绕过 StudyMate 的教学规则和结构化输出要求。</p><code>models.json · model_settings.py · providers.py</code></details></section>
+<em>↓　返回模型输出</em>
+<section data-path="BC"><small>05　交付检查</small><h2>检查回复，再交给学生</h2>检查正文、重复提示、提前泄题和完整解答字段，按权限处理数学图像。通过检查仍可能存在数学错误。
+<details><summary>如何定位错误？</summary><p>对照原始回复和最终展示内容，区分模型推导失误、输出截断和程序拦截。B 与 A 同时改变多个因素，单次差异不能锁定某条提示词的影响。</p><code>lesson.py · graphs.py · web/Charts.jsx</code></details></section>
+<aside><h2>独立的数据路径　·　浏览器本地优先</h2>学习记录、错题和词汇保存在当前浏览器。电脑和手机不会自动互通。用户主动备份时，设备先用 AES-GCM 加密，服务器保存密文 30 天。同步码和解密密钥分开保管。<br><code>web/vault.js → backups.py → SQLite</code></aside>
+<footer><h2>下一步与暂停项</h2><div><article><b>六科预留</b><br>物理、化学、生物、历史、地理、政治尚未开放。</article><article><b>学习反馈规划</b><br>可选知识拓展、变式练习与独立周总结。提问频次不能证明掌握程度。</article><article><b>暂停开发</b><br>iOS 和 Android 原生客户端。当前架构未引入 DSH 或 Pi。</article></div><p>依据 studymate-B3 源码整理。此图不检测已安装版本或线上运行状态。</p></footer>
+<script>
+const buttons=document.querySelectorAll('button'),note=document.querySelector('#note'),messages=[note.textContent,'A　每题一次。仅给模型完整题干和解答要求，检查独立推理能力。','B　每题一次。直接调用数学讲题后端并明确要求 L3，检查完整解答是否正确、能否展示。','C　每题六轮。首次提问 → 模拟学生尝试 → 继续 → 表达卡点 → 继续 → 看答案。检查教学连续性、泄题和最终解答。'];
+buttons.forEach((b,i)=>b.onclick=()=>{buttons.forEach(x=>x.setAttribute('aria-pressed',x===b));note.textContent=messages[i];document.querySelectorAll('section').forEach(s=>s.classList.toggle('active',i>0&&!!s.dataset.path?.includes(' ABC'[i])))})
+</script></html>
